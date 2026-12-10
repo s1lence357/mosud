@@ -8,10 +8,10 @@ CREATE TABLE lab.coupon_categories(coupon_code text CONSTRAINT fk_cat_coupon REF
 INSERT INTO lab.coupons SELECT 'C'||n,'2016-01-01','2018-12-31',n*5,100 FROM generate_series(1,5) n;
 INSERT INTO lab.coupon_uses(coupon_code,customer_id,order_id,use_date) SELECT 'C'||row_number() OVER(ORDER BY order_id),customer_id,order_id,order_purchase_timestamp::date FROM (SELECT * FROM olist.orders WHERE order_purchase_timestamp BETWEEN '2016-01-01' AND '2018-12-31' ORDER BY order_id LIMIT 5) s;
 INSERT INTO lab.coupon_categories SELECT 'C'||row_number() OVER(ORDER BY product_category_name),product_category_name FROM (SELECT product_category_name FROM olist.product_category_name_translation ORDER BY 1 LIMIT 5) s;
--- INSERT INTO lab.coupons VALUES('BAD','2018-01-01','2017-01-01',10,1); -- ck_validity
--- UPDATE lab.coupons SET discount=101; -- ck_discount
--- INSERT INTO lab.coupon_categories VALUES('missing','missing'); -- FK
--- Лимит применений, соответствие клиента заказу и срок применения требуют межстрочной проверки.
+INSERT INTO lab.coupons VALUES('BAD','2018-01-01','2017-01-01',10,1); -- ck_validity
+UPDATE lab.coupons SET discount=101; -- ck_discount
+INSERT INTO lab.coupon_categories VALUES('missing','missing'); -- FK
+
 SELECT c.coupon_code,count(u.use_id) AS uses,c.max_uses FROM lab.coupons c LEFT JOIN lab.coupon_uses u USING(coupon_code) GROUP BY c.coupon_code,c.max_uses HAVING count(u.use_id)>c.max_uses;
 SELECT u.* FROM lab.coupon_uses u JOIN lab.coupons c USING(coupon_code) JOIN olist.orders o USING(order_id) WHERE u.use_date NOT BETWEEN c.valid_from AND c.valid_to OR u.customer_id<>o.customer_id;
 SELECT table_name,constraint_name,constraint_type FROM information_schema.table_constraints WHERE table_schema='lab' AND table_name IN ('coupons','coupon_uses','coupon_categories');

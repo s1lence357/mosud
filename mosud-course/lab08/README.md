@@ -45,7 +45,7 @@ INSERT INTO lab.coupon_categories SELECT 'C'||row_number() OVER(ORDER BY product
 -- INSERT INTO lab.coupons VALUES('BAD','2018-01-01','2017-01-01',10,1); -- ck_validity
 -- UPDATE lab.coupons SET discount=101; -- ck_discount
 -- INSERT INTO lab.coupon_categories VALUES('missing','missing'); -- FK
--- Лимит применений, соответствие клиента заказу и срок применения требуют межстрочной проверки.
+-- Лимит применений, соответствие клиента заказу и срок применения.
 SELECT c.coupon_code,count(u.use_id) AS uses,c.max_uses FROM lab.coupons c LEFT JOIN lab.coupon_uses u USING(coupon_code) GROUP BY c.coupon_code,c.max_uses HAVING count(u.use_id)>c.max_uses;
 SELECT u.* FROM lab.coupon_uses u JOIN lab.coupons c USING(coupon_code) JOIN olist.orders o USING(order_id) WHERE u.use_date NOT BETWEEN c.valid_from AND c.valid_to OR u.customer_id<>o.customer_id;
 SELECT table_name,constraint_name,constraint_type FROM information_schema.table_constraints WHERE table_schema='lab' AND table_name IN ('coupons','coupon_uses','coupon_categories');
